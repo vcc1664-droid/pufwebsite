@@ -11,9 +11,8 @@ const LIMITS: Record<keyof Enquiry, number> = {
   message: 5000,
 };
 const MAX_BODY_BYTES = 20_000;
-/** Optional drawing upload: size cap and accepted file types. */
+/** Optional drawing upload: size cap. */
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
-const FILE_TYPES = /\.(pdf|jpe?g|png|dwg|webp)$/i;
 /** How long a submission ID is remembered to drop repeated submissions of the same enquiry. */
 const DEDUPE_MS = 10 * 60 * 1000;
 
@@ -77,9 +76,6 @@ async function readBody(
     if (file) {
       if (file.size > MAX_FILE_BYTES) {
         return { error: json(413, { ok: false, error: "The file is too large. Please keep it under 10 MB." }) };
-      }
-      if (!FILE_TYPES.test(file.name)) {
-        return { error: json(422, { ok: false, error: "Please upload a PDF, JPG, PNG or DWG file." }) };
       }
     }
     return { body, file };

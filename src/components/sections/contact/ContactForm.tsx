@@ -59,8 +59,6 @@ const BENEFITS = [
   "Receive a response from the sales team",
 ];
 
-/** Accepted drawing files (checked again on the server, with a 10 MB cap). */
-const FILE_ACCEPT = ".pdf,.jpg,.jpeg,.png,.dwg,.webp";
 
 // Light text and see-through fields on the purple form card
 const label = "block font-ui text-[max(13px,1.1cqw)] text-white/85";
@@ -314,7 +312,6 @@ export function ContactForm() {
                         <span className="block text-[max(13px,1.1cqw)] text-white/70">
                           {fileName || "Upload Drawing / Project File"}
                         </span>
-                        <span className="block text-[max(11px,0.8cqw)] text-white/45">PDF, JPG, PNG or DWG</span>
                       </span>
                     </span>
                     <span className="rounded-[3px] border border-white/70 px-[max(12px,1cqw)] py-[max(5px,0.4cqw)] font-ui text-[max(11px,0.8cqw)] text-white">
@@ -325,7 +322,6 @@ export function ContactForm() {
                     id="contact-drawing"
                     name="drawing"
                     type="file"
-                    accept={FILE_ACCEPT}
                     className="sr-only"
                     onChange={(event) => setFileName(event.currentTarget.files?.[0]?.name ?? "")}
                   />
