@@ -46,7 +46,6 @@ const FIELDS: Field[] = [
 const PANEL_REQUIREMENTS = [
   "PUF Panels",
   "PIR Panels",
-  "Rockwool Panels",
   "Roof Panels",
   "Wall Panels",
   "Cold Room Panels",
