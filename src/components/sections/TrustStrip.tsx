@@ -23,7 +23,7 @@ const SERVICE_ITEMS: TrustItem[] = [
     ),
   },
   {
-    title: "Multi-Certified",
+    title: "ISO 9001:2015 & GRIHA",
     body: "FM, UL, BIS, ISO & more",
     icon: (
       <svg {...iconProps}>

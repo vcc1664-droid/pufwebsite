@@ -14,7 +14,7 @@ export default function BlogPage() {
       <PageIntro
         title="Blog & Insights"
         aside="Knowledge Center"
-        body="Technical articles, industry updates, and expert guidance on PUF, PIR, and Rockwool panel systems."
+        body="Technical articles, industry updates, and expert guidance on PUF, PIR panel systems."
       />
 
       <section className={`${CONTAINER} ${SECTION_BOTTOM} py-12 lg:py-16`}>

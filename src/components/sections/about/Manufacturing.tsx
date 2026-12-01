@@ -7,9 +7,9 @@ import lineImage from "../../../../public/Home/about/Industrial Conveyor Line in
 
 // Values marked "To confirm" are placeholders from the design.
 const SPECS = [
-  { label: "Plant floor area", value: "To confirm" },
+  { label: "Factory area	", value: "11,552 m² covered" },
   { label: "Key machinery", value: "To confirm" },
-  { label: "Monthly output", value: "See verified capacity" },
+  { label: "Annual capacity", value: "18,00,000 m² " },
 ];
 
 const STEPS = ["Raw material check", "Core density control", "Bonding", "Dispatch inspection"];

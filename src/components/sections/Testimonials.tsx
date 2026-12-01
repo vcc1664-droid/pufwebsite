@@ -20,7 +20,7 @@ type Testimonial = {
 const TESTIMONIALS: Testimonial[] = [
   {
     name: "Sukhdev Singh",
-    role: "Head of Infrastructure",
+    role: "Owner, Ranjit Cold Store",
     quote:
       "The smooth implementation exceeded expectations. Multi-stage quality inspection ensured zero panel defect across 12,000 m² dispatch.",
     rating: 5,

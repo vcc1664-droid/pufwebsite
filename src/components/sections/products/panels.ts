@@ -70,7 +70,7 @@ export const PIR_PANELS: PanelFamily = {
       { label: "Core Density", value: "40–45 kg/m³" },
       { label: "Temperature Range", value: "-60°C to +120°C" },
       { label: "Compressive Strength", value: "> 150 kPa" },
-      { label: "Panel Thickness", value: "30–200 mm" },
+      { label: "Panel Thickness", value: "40–150 mm" },
     ],
     [
       { label: "Thermal Conductivity", value: "< 0.020 W/m·K" },

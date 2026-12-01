@@ -19,7 +19,7 @@ type Core = {
 const CORES: Core[] = [
   {
     name: "PUF",
-    body: "PUF (rigid polyurethane foam, also called PUR) panels are used for cold rooms, chillers and freezers, food processing enclosures, insulated warehouse walls and roofs modular cabins, and utility shelters.",
+    body: "PUF (rigid polyurethane foam, also called PUR) panels are used for cold rooms, chillers and freezers, food processing enclosures, insulated warehouse walls and roofs, modular cabins, and utility shelters.",
     href: "/products",
     image: {
       src: pufImage,

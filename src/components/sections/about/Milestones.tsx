@@ -38,7 +38,7 @@ const MILESTONES: Milestone[] = [
     alt: "Synergy PUF operator running the steel coil line at the panel plant",
   },
   {
-    year: "2022",
+    year: "2026",
     title: "Capacity Expanded",
     body: "Expanded production capacity to meet growing demand.",
     image: capacityImage,
@@ -171,10 +171,10 @@ export function Milestones() {
       <div className="@container">
         <Reveal>
           <h2 className="font-sans text-[26px] leading-[1.3] font-normal tracking-normal text-[#171717] lg:text-[50.1815px] lg:leading-[65.2359px]">
-            The Milestones Behind our Growth
+            The Milestones Behind Our Growth
           </h2>
           <p className="mt-2 font-ui text-[15.5324px] leading-[23.2985px] font-normal tracking-normal text-[#909090] lg:mt-[0.8cqw]">
-            Timeline structure. Years and events to confirm.
+            Two decades of insulating India's industrial and commercial infrastructure.
           </p>
         </Reveal>
 
@@ -183,79 +183,79 @@ export function Milestones() {
             from screen readers and Tab. */}
         <Reveal delay={100} className={cn(BLOCK_GAP, "overflow-hidden")}>
           <div ref={viewport} className="cursor-grab touch-pan-y select-none active:cursor-grabbing">
-          <ol ref={track} className="flex w-max will-change-transform">
-            {[...MILESTONES, ...MILESTONES].map((milestone, n) => {
-              const i = n % MILESTONES.length;
-              const copy = n >= MILESTONES.length;
-              const isActive = active === i;
-              return (
-                <li
-                  key={n}
-                  aria-hidden={copy || undefined}
-                  className={cn(
-                    "w-[max(220px,25cqw)] shrink-0 border-l pl-[max(12px,1.2cqw)] transition-colors duration-300 first:border-l-0 first:pl-0",
-                    isActive ? "border-black first:border-l first:pl-[max(12px,1.2cqw)]" : "border-[#d9d9d9]",
-                  )}
-                >
-                  <button
-                    type="button"
-                    onMouseEnter={() => setActive(i)}
-                    onFocus={() => setActive(i)}
-                    onClick={() => setActive(i)}
-                    tabIndex={copy ? -1 : undefined}
-                    aria-expanded={isActive}
-                    className="block w-full text-left"
-                  >
-                    <span
-                      className={cn(
-                        // Line height above 1 keeps the digits inside the sideways-scrolling row, which clips anything outside it
-                        "block font-sans text-[32px] leading-[1.25] font-normal transition-colors duration-300 lg:text-[max(32px,2.6cqw)]",
-                        isActive ? "text-black" : "text-[#9a9a9a]",
-                      )}
-                    >
-                      {milestone.year}
-                    </span>
-                    <span
-                      className={cn(
-                        "mt-2 block font-ui text-[13px] transition-colors duration-300 lg:mt-[0.6cqw] lg:text-[max(12px,0.9cqw)]",
-                        isActive ? "text-black" : "text-[#9a9a9a]",
-                      )}
-                    >
-                      {milestone.title}
-                    </span>
-                    <Ticks active={isActive} />
-                  </button>
-
-                  {/* Details under the highlighted year. Every column keeps this space, so the
-                      section's height never changes; only the fade and rise animate. */}
-                  <div
-                    aria-hidden={!isActive}
+            <ol ref={track} className="flex w-max will-change-transform">
+              {[...MILESTONES, ...MILESTONES].map((milestone, n) => {
+                const i = n % MILESTONES.length;
+                const copy = n >= MILESTONES.length;
+                const isActive = active === i;
+                return (
+                  <li
+                    key={n}
+                    aria-hidden={copy || undefined}
                     className={cn(
-                      "transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none",
-                      isActive ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0",
+                      "w-[max(220px,25cqw)] shrink-0 border-l pl-[max(12px,1.2cqw)] transition-colors duration-300 first:border-l-0 first:pl-0",
+                      isActive ? "border-black first:border-l first:pl-[max(12px,1.2cqw)]" : "border-[#d9d9d9]",
                     )}
                   >
-                    <div className="pr-[max(12px,1.2cqw)]">
-                      <p className="mt-8 font-ui text-[15.5324px] leading-[23.2985px] font-normal tracking-normal text-black lg:mt-[2.6cqw]">
-                        {milestone.body}
-                      </p>
-                      <div className="relative mt-4 aspect-[2/1] overflow-hidden lg:mt-[1.2cqw]">
-                        <Image
-                          src={milestone.image}
-                          alt={milestone.alt}
-                          fill
-                          draggable={false}
-                          placeholder="blur"
-                          sizes="(min-width: 1024px) 25vw, 220px"
-                          className={milestone.fit === "contain" ? "object-contain" : "object-cover"}
-                        />
+                    <button
+                      type="button"
+                      onMouseEnter={() => setActive(i)}
+                      onFocus={() => setActive(i)}
+                      onClick={() => setActive(i)}
+                      tabIndex={copy ? -1 : undefined}
+                      aria-expanded={isActive}
+                      className="block w-full text-left"
+                    >
+                      <span
+                        className={cn(
+                          // Line height above 1 keeps the digits inside the sideways-scrolling row, which clips anything outside it
+                          "block font-sans text-[32px] leading-[1.25] font-normal transition-colors duration-300 lg:text-[max(32px,2.6cqw)]",
+                          isActive ? "text-black" : "text-[#9a9a9a]",
+                        )}
+                      >
+                        {milestone.year}
+                      </span>
+                      <span
+                        className={cn(
+                          "mt-2 block font-ui text-[13px] transition-colors duration-300 lg:mt-[0.6cqw] lg:text-[max(12px,0.9cqw)]",
+                          isActive ? "text-black" : "text-[#9a9a9a]",
+                        )}
+                      >
+                        {milestone.title}
+                      </span>
+                      <Ticks active={isActive} />
+                    </button>
+
+                    {/* Details under the highlighted year. Every column keeps this space, so the
+                      section's height never changes; only the fade and rise animate. */}
+                    <div
+                      aria-hidden={!isActive}
+                      className={cn(
+                        "transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none",
+                        isActive ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0",
+                      )}
+                    >
+                      <div className="pr-[max(12px,1.2cqw)]">
+                        <p className="mt-8 font-ui text-[15.5324px] leading-[23.2985px] font-normal tracking-normal text-black lg:mt-[2.6cqw]">
+                          {milestone.body}
+                        </p>
+                        <div className="relative mt-4 aspect-[2/1] overflow-hidden lg:mt-[1.2cqw]">
+                          <Image
+                            src={milestone.image}
+                            alt={milestone.alt}
+                            fill
+                            draggable={false}
+                            placeholder="blur"
+                            sizes="(min-width: 1024px) 25vw, 220px"
+                            className={milestone.fit === "contain" ? "object-contain" : "object-cover"}
+                          />
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
+                  </li>
+                );
+              })}
+            </ol>
           </div>
         </Reveal>
       </div>

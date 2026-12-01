@@ -36,11 +36,11 @@ export function BuildingStory() {
           )}
         >
           <p>
-            Founded in 2002, Synergy PUF is part of Synergy Group, with a focus on insulated panel
+            Founded in 2006, Synergy PUF is part of Synergy Group, with a focus on insulated panel
             manufacturing and installation.
           </p>
           <p>
-            We manufacture PUF, PIR and Rockwool sandwich panels for industrial buildings, cold storage
+            We manufacture PUF, PIR and  sandwich panels for industrial buildings, cold storage
             facilities, pharmaceutical plants and cleanrooms. Our work supports developers, EPC contractors,
             architects, consultants and industrial clients across India.
           </p>

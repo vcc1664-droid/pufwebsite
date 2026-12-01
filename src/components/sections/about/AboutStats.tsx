@@ -31,8 +31,8 @@ const STATS: { value: number; label: string; icon: ReactNode }[] = [
     ),
   },
   {
-    value: 500000,
-    label: "Lakh Sq Ft Production Capacity / Month",
+    value: 1800000,
+    label: "m² Annual Production Capacity",
     icon: (
       <svg {...iconProps}>
         <path d="M3 21V10l5 3V10l5 3V4h4l1 6h3v11zm4-5v2h2v-2zm4 0v2h2v-2zm4 0v2h2v-2z" />

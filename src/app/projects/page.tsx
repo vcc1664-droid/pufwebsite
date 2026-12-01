@@ -32,11 +32,11 @@ export default function Projects() {
         <HighlightsMedia
           tone="dark"
           items={[
-            "500+ Projects Delivered",
+            "5000+ Projects Delivered",
             "12+ States Served",
-            "5L+ Sq. Ft./Month",
+            "18 m² Annual Production Capacity",
             "-35°C Coldest Zone",
-            "Zero Thermal Loss",
+            "11,552 m² Covered Factory",
           ]}
           // Uppercase .JPG has no static-import typings, so the photo is referenced by path.
           image={{
