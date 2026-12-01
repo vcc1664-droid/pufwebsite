@@ -31,7 +31,7 @@ const MILESTONES: Milestone[] = [
     alt: "Early steel-sheet rolling machines in an old factory hall",
   },
   {
-    year: "2018",
+    year: "2008",
     title: "PUF Plant Commissioned",
     body: "Established PUF manufacturing operations.",
     image: plantImage,
