@@ -11,7 +11,7 @@ const iconProps = {
   className: "size-[55%]",
 } as const;
 
-const STATS: { value: number; label: string; icon: ReactNode }[] = [
+const STATS: { value: number; suffix?: string; label: string; icon: ReactNode }[] = [
   {
     value: 5000,
     label: "Projects Completed",
@@ -32,6 +32,7 @@ const STATS: { value: number; label: string; icon: ReactNode }[] = [
   },
   {
     value: 1800000,
+    suffix: "",
     label: "m² Annual Production Capacity",
     icon: (
       <svg {...iconProps}>
@@ -72,7 +73,7 @@ export function AboutStats() {
                 <div className="flex h-full flex-col items-center justify-center rounded-[max(8px,0.7cqw)] bg-white px-4 pt-12 pb-8 text-center lg:aspect-[214/112] lg:px-[1cqw] lg:pt-[3cqw] lg:pb-[2cqw]">
                   <p className="text-[max(30px,2.75cqw)] leading-none font-semibold tracking-[-0.02em] text-black">
                     {/* Counts up from 0 as the card scrolls into view */}
-                    <CountUp value={stat.value} locale="en-IN" replay />+
+                    <CountUp value={stat.value} locale="en-IN" replay />{stat.suffix ?? "+"}
                   </p>
                   <p className="mt-2 font-ui text-[15.5324px] leading-[23.2985px] font-normal tracking-normal text-[#444] lg:mt-[0.6cqw]">
                     {stat.label}
