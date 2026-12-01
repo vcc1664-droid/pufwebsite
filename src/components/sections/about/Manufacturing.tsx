@@ -8,7 +8,7 @@ import lineImage from "../../../../public/Home/about/Industrial Conveyor Line in
 // Values marked "To confirm" are placeholders from the design.
 const SPECS = [
   { label: "Factory area	", value: "11,552 m² covered" },
-  { label: "Key machinery", value: "To confirm" },
+  { label: "Continuous PUF lamination line", value: "To confirm" },
   { label: "Annual capacity", value: "18,00,000 m² " },
 ];
 

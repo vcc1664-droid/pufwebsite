@@ -34,7 +34,7 @@ export default function Projects() {
           items={[
             "5000+ Projects Delivered",
             "12+ States Served",
-            "18 m² Annual Production Capacity",
+            "1800000 m² Annual Production Capacity",
             "-35°C Coldest Zone",
             "11,552 m² Covered Factory",
           ]}
