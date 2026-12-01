@@ -20,12 +20,13 @@ type Testimonial = {
 const TESTIMONIALS: Testimonial[] = [
   {
     name: "Sukhdev Singh",
-    role: "Owner, Ranjit Cold Store",
+    role: "Owner, Ranjeet Cold Store",
     quote:
       "The smooth implementation exceeded expectations. Multi-stage quality inspection ensured zero panel defect across 12,000 m² dispatch.",
     rating: 5,
   },
 ];
+
 
 function Stars({ rating }: { rating: number }) {
   return (
