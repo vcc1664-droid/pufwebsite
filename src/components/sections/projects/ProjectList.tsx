@@ -40,8 +40,6 @@ const PHOTO_OVERRIDES: Partial<Record<string, ProjectImage[]>> = {
 const PROJECTS: Project[] = [
   {
     name: "Dayal Cold Store",
-    date: "Jul 2024",
-    location: "[Village], Punjab",
     body: "Synergy PUF supplied and installed insulated wall and ceiling panels for Dayal Cold Store. The long storage building has green-and-white panel walls and an attached storage shed, with a covered loading area at the front. This open-sided area lets produce be loaded and unloaded under cover, close to the chamber doors.",
     images: [{ src: dayalImage, alt: "Aerial view of Dayal Cold Store among green fields" }],
     specs: specs("45,000 sq ft"),
