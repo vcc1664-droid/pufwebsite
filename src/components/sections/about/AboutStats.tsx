@@ -40,7 +40,7 @@ const STATS: { value: number; label: string; icon: ReactNode }[] = [
     ),
   },
   {
-    value: 12,
+    value: 20,
     label: "Years of Trust & Experience",
     icon: (
       <svg {...iconProps}>
