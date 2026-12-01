@@ -46,8 +46,6 @@ const PROJECTS: Project[] = [
   },
   {
     name: "Dholan Cold Store",
-    date: "Apr 2024",
-    location: "[Village], Punjab",
     body: "Synergy PUF supplied and installed insulated wall and ceiling panels for Dholan Cold Store. The facility sits among open farmland, with a wide covered loading area along its front. The panels wrap the storage chambers in a continuous insulated layer, helping them hold a steady low temperature.",
     // Uppercase .JPG has no static-import typings, so this photo is referenced by path.
     images: [
