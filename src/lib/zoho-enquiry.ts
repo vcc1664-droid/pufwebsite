@@ -48,3 +48,4 @@ export async function saveEnquiryToZoho(enquiry: ZohoEnquiry): Promise<unknown> 
 
   return response.json().catch(() => ({}));
 }
+

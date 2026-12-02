@@ -47,6 +47,7 @@ const PANEL_REQUIREMENTS = [
   "PUF Panels",
   "PIR Panels",
   "Roof Panels",
+  "Rockwool Panels",
   "Wall Panels",
   "Cold Room Panels",
   "Not sure yet",
