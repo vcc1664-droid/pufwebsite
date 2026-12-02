@@ -1,4 +1,5 @@
 import { type BuildingEnquiry, saveBuildingEnquiryToNotion } from "@/lib/notion-building-enquiry";
+import { saveEnquiryToZoho } from "@/lib/zoho-enquiry";
 
 const LIMITS: Record<keyof BuildingEnquiry, number> = {
   name: 200,
@@ -114,16 +115,40 @@ export async function POST(request: Request) {
   // Admin panel save runs in background without blocking the user response
   saveToAdmin(enquiry);
 
+  // Zoho CRM lead capture (server-only)
+  const panelRequirements = [
+    enquiry.use,
+    enquiry.area ? `Area: ${enquiry.area}` : "",
+    enquiry.temperature ? `Temp: ${enquiry.temperature}` : "",
+    enquiry.action === "sample" ? "Request a sample" : "Request a quote",
+  ]
+    .filter(Boolean)
+    .join(" | ");
+
+  const zohoPromise = saveEnquiryToZoho({
+    full_name: enquiry.name,
+    email: "",
+    phone: enquiry.phone,
+    company: "",
+    project_location: enquiry.location || "",
+    panel_requirements: panelRequirements,
+    business_verticals: "Synergy PUF",
+    lead_source: "Website",
+  }).catch((err) => {
+    console.error("[building-enquiry] Zoho CRM lead capture failed:", err instanceof Error ? err.message : err);
+  });
+
   const pending = saveBuildingEnquiryToNotion(enquiry);
   if (submissionId) {
     recent.set(submissionId, { at: now, pending });
   }
 
   try {
-    await pending;
+    await Promise.all([pending, zohoPromise]);
     if (submissionId) recent.set(submissionId, { at: now });
     return json(200, { ok: true });
   } catch (err) {
+    await zohoPromise;
     console.error("[building-enquiry] Notion save failed:", err instanceof Error ? err.message : "unknown error");
     return json(502, {
       ok: false,
