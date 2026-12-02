@@ -1,5 +1,6 @@
 import { saveEnquiryToAdmin } from "@/lib/admin-enquiry";
 import { attachFileToNotionPage, type Enquiry, saveEnquiryToNotion } from "@/lib/notion-enquiry";
+import { saveEnquiryToZoho, type ZohoEnquiry } from "@/lib/zoho-enquiry";
 
 /** Field limits; the message allows a long project brief. */
 const LIMITS: Record<keyof Enquiry, number> = {
@@ -163,6 +164,32 @@ export async function POST(request: Request) {
   // Primary: save directly to Admin Panel backend database
   const adminSavePromise = saveEnquiryToAdmin(adminPayload);
 
+  // Zoho CRM lead capture (server-only)
+  const zohoPayload: ZohoEnquiry = {
+    full_name: enquiry.name,
+    email: enquiry.email,
+    phone: enquiry.phone,
+    company: enquiry.company,
+    project_location: location,
+    panel_requirements: panel || enquiry.subject,
+    business_verticals: "Synergy PUF",
+    lead_source: "Website",
+    ...(file && drawingBase64
+      ? {
+          drawing: {
+            file_name: file.name,
+            mime_type: file.type || "application/octet-stream",
+            file_size: file.size,
+            file_base64: drawingBase64,
+          },
+        }
+      : {}),
+  };
+
+  const zohoPromise = saveEnquiryToZoho(zohoPayload).catch((err) => {
+    console.error("[enquiry] Zoho CRM lead capture failed:", err instanceof Error ? err.message : err);
+  });
+
   // Secondary: Notion database (if configured)
   const notionPromise = saveEnquiryToNotion(enquiry)
     .then(async (pageId) => {
@@ -178,14 +205,14 @@ export async function POST(request: Request) {
   recent.set(submissionId, { at: now, pending: adminSavePromise });
 
   try {
-    await adminSavePromise;
+    await Promise.all([adminSavePromise, zohoPromise]);
     recent.set(submissionId, { at: now });
     return json(200, { ok: true });
   } catch (adminErr) {
     console.error("[enquiry] Admin panel save failed:", adminErr instanceof Error ? adminErr.message : adminErr);
     // Fallback: If Notion succeeded, still return ok
     try {
-      await notionPromise;
+      await Promise.all([notionPromise, zohoPromise]);
       recent.set(submissionId, { at: now });
       return json(200, { ok: true });
     } catch {
