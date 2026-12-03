@@ -14,6 +14,8 @@ const LIMITS: Record<keyof Enquiry, number> = {
 const MAX_BODY_BYTES = 20_000;
 /** Optional drawing upload: size cap. */
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
+/** Max JSON body size when a Base64-encoded drawing is included (~1.4x overhead + form fields). */
+const MAX_JSON_BODY_BYTES = Math.ceil(MAX_FILE_BYTES * 1.4) + MAX_BODY_BYTES;
 /** How long a submission ID is remembered to drop repeated submissions of the same enquiry. */
 const DEDUPE_MS = 10 * 60 * 1000;
 
@@ -38,8 +40,28 @@ function clean(value: unknown, field: keyof Enquiry): string {
 }
 
 function validate(body: Record<string, unknown>): { enquiry?: Enquiry; error?: string } {
+  const location = typeof body.location === "string" ? body.location : typeof body.project_location === "string" ? body.project_location : "";
+  const panel = typeof body.panel === "string" ? body.panel : typeof body.panel_requirements === "string" ? body.panel_requirements : "";
+  const drawingObj = body.drawing && typeof body.drawing === "object" ? (body.drawing as Record<string, unknown>) : null;
+  const drawingName = typeof drawingObj?.file_name === "string" ? drawingObj.file_name : "";
+
+  const normalized: Record<string, unknown> = {
+    name: body.name ?? body.full_name,
+    email: body.email,
+    phone: body.phone,
+    company: body.company,
+    subject: body.subject ?? (panel.trim() || "Website enquiry"),
+    message:
+      body.message ??
+      [
+        `Project location: ${location.trim() || "Not given"}`,
+        `Panel requirement: ${panel.trim() || "Not given"}`,
+        `Drawing: ${drawingName.trim() || "None"}`,
+      ].join("\n"),
+  };
+
   const enquiry = Object.fromEntries(
-    (Object.keys(LIMITS) as (keyof Enquiry)[]).map((field) => [field, clean(body[field], field)]),
+    (Object.keys(LIMITS) as (keyof Enquiry)[]).map((field) => [field, clean(normalized[field], field)]),
   ) as Enquiry;
 
   if (!enquiry.name) return { error: "Please enter your name." };
@@ -84,10 +106,15 @@ async function readBody(
 
   if (!type.includes("application/json")) return { error: json(415, { ok: false, error: "Unsupported request." }) };
   const raw = await request.text();
-  if (raw.length > MAX_BODY_BYTES) return { error: json(413, { ok: false, error: "Your message is too long." }) };
+  if (raw.length > MAX_JSON_BODY_BYTES) {
+    return { error: json(413, { ok: false, error: "The file is too large. Please keep it under 10 MB." }) };
+  }
   try {
     const body = JSON.parse(raw);
     if (!body || typeof body !== "object") throw new Error();
+    if (!("drawing" in body) && raw.length > MAX_BODY_BYTES) {
+      return { error: json(413, { ok: false, error: "Your message is too long." }) };
+    }
     return { body };
   } catch {
     return { error: json(400, { ok: false, error: "Invalid request." }) };
@@ -102,7 +129,10 @@ export async function POST(request: Request) {
   const { enquiry, error } = validate(body);
   if (!enquiry) return json(422, { ok: false, error });
 
-  const submissionId = typeof body.submissionId === "string" ? body.submissionId : "";
+  const submissionId =
+    typeof body.submissionId === "string"
+      ? body.submissionId
+      : (request.headers.get("x-submission-id") ?? "");
   if (!SUBMISSION_ID.test(submissionId)) return json(400, { ok: false, error: "Invalid request." });
 
   const now = Date.now();
@@ -118,14 +148,29 @@ export async function POST(request: Request) {
     }
   }
 
-  const location = typeof body.location === "string" ? body.location.trim().slice(0, 255) : "";
-  const panel = typeof body.panel === "string" ? body.panel.trim().slice(0, 255) : "";
+  const rawLocation = typeof body.location === "string" ? body.location : typeof body.project_location === "string" ? body.project_location : "";
+  const rawPanel = typeof body.panel === "string" ? body.panel : typeof body.panel_requirements === "string" ? body.panel_requirements : "";
+  const location = rawLocation.trim().slice(0, 255);
+  const panel = rawPanel.trim().slice(0, 255);
+  const businessVerticals =
+    typeof body.business_verticals === "string" && body.business_verticals.trim()
+      ? body.business_verticals.trim().slice(0, 100)
+      : "Synergy PUF";
+  const leadSource =
+    typeof body.lead_source === "string" && body.lead_source.trim()
+      ? body.lead_source.trim().slice(0, 100)
+      : "Website";
 
   let drawingBase64: string | undefined;
   let drawingName: string | undefined;
+  let drawingMime: string | undefined;
+  let drawingSize: number | undefined;
+  let notionFile: File | undefined = file;
 
   if (file) {
     drawingName = file.name;
+    drawingMime = file.type || "application/octet-stream";
+    drawingSize = file.size;
     try {
       const buffer = Buffer.from(await file.arrayBuffer());
       drawingBase64 = buffer.toString("base64");
@@ -145,6 +190,45 @@ export async function POST(request: Request) {
       }
     } catch (fileErr) {
       console.warn("[enquiry] Local file write warning:", fileErr);
+    }
+  } else if (body.drawing !== undefined && body.drawing !== null) {
+    if (typeof body.drawing !== "object") {
+      return json(400, { ok: false, error: "Invalid drawing attachment." });
+    }
+    const d = body.drawing as Record<string, unknown>;
+    const rawName = typeof d.file_name === "string" ? d.file_name.trim() : "";
+    const rawMime = typeof d.mime_type === "string" ? d.mime_type.trim() : "";
+    const rawBase64 = typeof d.file_base64 === "string" ? d.file_base64.trim() : "";
+    const cleanBase64 = rawBase64.replace(/^data:[^;]+;base64,/, "");
+
+    if (!rawName || !cleanBase64) {
+      return json(400, { ok: false, error: "Invalid drawing attachment." });
+    }
+    const buffer = Buffer.from(cleanBase64, "base64");
+    if (buffer.length === 0) {
+      return json(400, { ok: false, error: "Invalid drawing attachment." });
+    }
+    if (buffer.length > MAX_FILE_BYTES || (typeof d.file_size === "number" && d.file_size > MAX_FILE_BYTES)) {
+      return json(413, { ok: false, error: "The file is too large. Please keep it under 10 MB." });
+    }
+
+    drawingName = rawName.slice(0, 255);
+    drawingMime = rawMime || "application/octet-stream";
+    drawingSize = typeof d.file_size === "number" && d.file_size > 0 ? d.file_size : buffer.length;
+    drawingBase64 = cleanBase64;
+    notionFile = new File([buffer], drawingName, { type: drawingMime });
+
+    if (!process.env.VERCEL) {
+      try {
+        const fs = await import("node:fs/promises");
+        const path = await import("node:path");
+        const uploadsDir = path.resolve(process.cwd(), "public/uploads");
+        await fs.mkdir(uploadsDir, { recursive: true });
+        const safeName = `${Date.now()}-${drawingName.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+        await fs.writeFile(path.join(uploadsDir, safeName), buffer);
+      } catch {
+        // Ignored on serverless
+      }
     }
   }
 
@@ -172,14 +256,14 @@ export async function POST(request: Request) {
     company: enquiry.company,
     project_location: location,
     panel_requirements: panel || enquiry.subject,
-    business_verticals: "Synergy PUF",
-    lead_source: "Website",
-    ...(file && drawingBase64
+    business_verticals: businessVerticals,
+    lead_source: leadSource,
+    ...(drawingName && drawingBase64
       ? {
           drawing: {
-            file_name: file.name,
-            mime_type: file.type || "application/octet-stream",
-            file_size: file.size,
+            file_name: drawingName,
+            mime_type: drawingMime || "application/octet-stream",
+            file_size: drawingSize ?? 0,
             file_base64: drawingBase64,
           },
         }
@@ -193,8 +277,8 @@ export async function POST(request: Request) {
   // Secondary: Notion database (if configured)
   const notionPromise = saveEnquiryToNotion(enquiry)
     .then(async (pageId) => {
-      if (!file) return;
-      await attachFileToNotionPage(pageId, file).catch((err) => {
+      if (!notionFile) return;
+      await attachFileToNotionPage(pageId, notionFile).catch((err) => {
         console.error("[enquiry] Drawing upload failed to Notion:", err);
       });
     })

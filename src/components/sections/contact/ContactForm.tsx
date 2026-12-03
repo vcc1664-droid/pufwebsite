@@ -67,6 +67,28 @@ const control =
 
 type Status = { state: "idle" | "sending" } | { state: "sent" | "error"; message: string };
 
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
+
+function readFileAsBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== "string") {
+        reject(new Error("Failed to read file."));
+        return;
+      }
+      const commaIndex = reader.result.indexOf(",");
+      if (commaIndex === -1) {
+        reject(new Error("Invalid file data."));
+        return;
+      }
+      resolve(reader.result.slice(commaIndex + 1));
+    };
+    reader.onerror = () => reject(reader.error ?? new Error("Failed to read file."));
+    reader.readAsDataURL(file);
+  });
+}
+
 const newSubmissionId = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto
     ? crypto.randomUUID()
@@ -94,26 +116,64 @@ export function ContactForm() {
     };
     const picked = data.get("drawing");
     const file = picked instanceof File && picked.size > 0 ? picked : null;
+    if (file && file.size > MAX_FILE_BYTES) {
+      setStatus({ state: "error", message: "The file is too large. Please keep it under 10 MB." });
+      return;
+    }
+
     submissionId.current ??= newSubmissionId();
     setStatus({ state: "sending" });
 
     try {
-      // Sent as form data so the optional drawing goes along with it.
-      const body = new FormData();
-      body.append("name", value("name"));
-      body.append("email", value("email"));
-      body.append("phone", value("phone"));
-      body.append("company", value("company"));
-      body.append("location", value("location"));
-      body.append("panel", value("panel"));
-      body.append("subject", value("panel") || "Website enquiry");
-      body.append("message", composeMessage(value, file));
-      body.append("submissionId", submissionId.current);
-      if (file) body.append("drawing", file);
+      const payload: {
+        full_name: string;
+        email: string;
+        phone: string;
+        company: string;
+        project_location: string;
+        panel_requirements: string;
+        business_verticals: string;
+        lead_source: string;
+        drawing?: {
+          file_name: string;
+          mime_type: string;
+          file_size: number;
+          file_base64: string;
+        };
+      } = {
+        full_name: value("name"),
+        email: value("email"),
+        phone: value("phone"),
+        company: value("company"),
+        project_location: value("location"),
+        panel_requirements: value("panel"),
+        business_verticals: "Synergy PUF",
+        lead_source: "Website",
+      };
+
+      if (file) {
+        let fileBase64: string;
+        try {
+          fileBase64 = await readFileAsBase64(file);
+        } catch {
+          setStatus({ state: "error", message: "Could not read the selected file. Please try again." });
+          return;
+        }
+        payload.drawing = {
+          file_name: file.name,
+          mime_type: file.type || "application/octet-stream",
+          file_size: file.size,
+          file_base64: fileBase64,
+        };
+      }
 
       const response = await fetch("/api/enquiry", {
         method: "POST",
-        body,
+        headers: {
+          "Content-Type": "application/json",
+          "X-Submission-Id": submissionId.current,
+        },
+        body: JSON.stringify(payload),
         signal: AbortSignal.timeout(60000),
       });
       const result = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string };
