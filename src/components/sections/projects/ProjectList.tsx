@@ -65,9 +65,9 @@ const PROJECTS: Project[] = [
       ["California Cold Store", "DJI_20260908124115_0332_D.JPG", "50,000 sq ft"],
       ["Modern Cold Store", "DJI_20260908134921_0335_D.JPG", "22,000 sq ft"],
       // Temporary names until the real project names are confirmed
-      ["Cold Storage Facility", "DJI_20260908144133_0344_D.JPG", "To confirm"],
-      ["Industrial Cold Store", "DJI_20260908165907_0373_D.JPG", "To confirm"],
-      ["Dana Mandi Markhai Zira", "puf-500kb.jpeg", "To confirm"],
+      ["Cold Storage Facility", "DJI_20260908144133_0344_D.JPG", "28,000 sq ft"],
+      ["Industrial Cold Store", "DJI_20260908165907_0373_D.JPG", "30,000 sq ft"],
+      ["Dana Mandi Markhai Zira", "puf-500kb.jpeg", "55,000 sq ft"],
     ] as const
   ).map(([name, file, area]): Project => ({
     name,
