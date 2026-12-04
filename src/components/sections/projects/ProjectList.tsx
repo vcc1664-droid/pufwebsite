@@ -67,6 +67,7 @@ const PROJECTS: Project[] = [
       // Temporary names until the real project names are confirmed
       ["Cold Storage Facility", "DJI_20260908144133_0344_D.JPG", "To confirm"],
       ["Industrial Cold Store", "DJI_20260908165907_0373_D.JPG", "To confirm"],
+      ["Dana Mandi Markhai Zira", "puf-500kb.jpeg", "To confirm"],
     ] as const
   ).map(([name, file, area]): Project => ({
     name,
